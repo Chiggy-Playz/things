@@ -1,0 +1,20 @@
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+/*
+ * Wireless switch: momentary button wired between this pin and GND, board
+ * pull-up holds it high at rest (GPIO_ACTIVE_LOW). Pin picked here (D1 /
+ * P0.03 on the Xiao BLE) is a placeholder - change it to match whichever
+ * pin the button actually gets soldered to.
+ */
+/ {
+	buttons {
+		compatible = "gpio-keys";
+		button0: button_0 {
+			gpios = <&gpio0 3 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+		};
+	};
+
+	aliases {
+		button0 = &button0;
+	};
+};

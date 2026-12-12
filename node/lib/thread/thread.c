@@ -9,6 +9,7 @@
 #include <openthread/ip6.h>
 #include <openthread/link.h>
 #include <openthread/logging.h>
+#include <openthread/message.h>
 #include <openthread/srp_client.h>
 #include <zephyr/net/socket.h>
 #include <zephyr/sys/printk.h>
@@ -317,5 +318,53 @@ void thread_coap_add_resource(otCoapResource *resource)
 
 	openthread_mutex_lock();
 	otCoapAddResource(instance, resource);
+	openthread_mutex_unlock();
+}
+
+void thread_send_event(const char *cap, const char *event)
+{
+	if (sizeof(CONFIG_THING_EVENT_ADDR) <= 1) {
+		return; /* empty string: not configured, nothing to send to */
+	}
+
+	char body[64];
+	int len = snprintf(body, sizeof(body), "{\"cap\":\"%s\",\"event\":\"%s\"}", cap, event);
+
+	if (len < 0 || len >= (int)sizeof(body)) {
+		return;
+	}
+
+	otMessageInfo msg_info = {0};
+	otMessage *msg = NULL;
+	otInstance *instance = openthread_get_default_instance();
+
+	/* Every OpenThread call below, not just the send, must run under the
+	 * OpenThread mutex - this is called from the system workqueue, not from
+	 * a CoAP handler (which already runs locked). */
+	openthread_mutex_lock();
+
+	if (otIp6AddressFromString(CONFIG_THING_EVENT_ADDR, &msg_info.mPeerAddr) != OT_ERROR_NONE) {
+		goto out;
+	}
+	msg_info.mPeerPort = CONFIG_THING_EVENT_PORT;
+
+	msg = otCoapNewMessage(instance, NULL);
+	if (!msg) {
+		goto out;
+	}
+
+	otCoapMessageInit(msg, OT_COAP_TYPE_NON_CONFIRMABLE, OT_COAP_CODE_POST);
+	otCoapMessageGenerateToken(msg, OT_COAP_DEFAULT_TOKEN_LENGTH);
+
+	if (otCoapMessageAppendUriPathOptions(msg, "event") != OT_ERROR_NONE ||
+	    otCoapMessageAppendContentFormatOption(msg, OT_COAP_OPTION_CONTENT_FORMAT_JSON) !=
+		    OT_ERROR_NONE ||
+	    otCoapMessageSetPayloadMarker(msg) != OT_ERROR_NONE ||
+	    otMessageAppend(msg, body, (uint16_t)len) != OT_ERROR_NONE ||
+	    otCoapSendRequest(instance, msg, &msg_info, NULL, NULL) != OT_ERROR_NONE) {
+		otMessageFree(msg);
+	}
+
+out:
 	openthread_mutex_unlock();
 }

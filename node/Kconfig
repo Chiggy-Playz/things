@@ -53,6 +53,34 @@ config THING_CONFIG
 	  swing motor and the other only horizontal). Set per build variant's
 	  conf fragment, not here - "" means no extra config.
 
+config THING_EVENT_ADDR
+	string "IPv6 address to push node-initiated events to (button/PIR/etc)"
+	default ""
+	help
+	  Where this node sends a CoAP POST /event ({"cap":"...","event":"..."})
+	  whenever something it's watching fires (e.g. a button press) - the
+	  reverse direction of every other endpoint in this app, which only
+	  ever answers a request instead of initiating one. Empty disables
+	  sending entirely. Point this at whatever host runs the Things HA
+	  integration (see custom_components/things/event_listener.py).
+
+config THING_EVENT_PORT
+	int "UDP port for the above"
+	default 5683
+	help
+	  Matches COAP_PORT in the HA integration's const.py - the event
+	  listener speaks CoAP on the same well-known port as every other
+	  endpoint in this project.
+
+config THING_BUTTON
+	bool "Enable wireless button/switch module"
+	default n
+	help
+	  GPIO-interrupt-driven momentary button (node/lib/button/button.c).
+	  Debounces in software, then calls thread_send_event("button",
+	  "pressed") - see CONFIG_THING_EVENT_ADDR. Needs a "button0" GPIO
+	  alias in the board overlay for whichever pin it's wired to.
+
 config THREAD_STATUS_LED
 	bool "RGB LED indicates Thread attach status"
 	default y
