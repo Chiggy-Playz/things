@@ -37,7 +37,8 @@
     "thing_caps": {
       "options": {
         "ac_climate": "AC / climate control",
-        "battery": "Battery level sensor"
+        "battery": "Battery level sensor",
+        "button": "Wireless button"
       }
     },
     "swing_axis": {

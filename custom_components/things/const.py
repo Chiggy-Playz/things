@@ -15,8 +15,9 @@ CONF_CAPS = "caps"
 # THING_CAPS help text and whatever conf fragments actually set it.
 CAP_AC_CLIMATE = "ac_climate"
 CAP_BATTERY = "battery"
+CAP_BUTTON = "button"
 
-KNOWN_CAPS = [CAP_AC_CLIMATE, CAP_BATTERY]
+KNOWN_CAPS = [CAP_AC_CLIMATE, CAP_BATTERY, CAP_BUTTON]
 
 # Human-readable labels for the same tags, kept in sync with strings.json's
 # "thing_caps" selector options by hand - used anywhere caps need to be
@@ -25,6 +26,7 @@ KNOWN_CAPS = [CAP_AC_CLIMATE, CAP_BATTERY]
 CAP_LABELS = {
     CAP_AC_CLIMATE: "AC / climate control",
     CAP_BATTERY: "Battery level sensor",
+    CAP_BUTTON: "Wireless button",
 }
 
 # Separate from CONF_CAPS on purpose - caps says which entity platforms a
@@ -62,6 +64,7 @@ PLATFORMS_BY_CAP = {
     # "sensor" too, now - see sensor.py's ThingsTimerDeadlineSensor.
     CAP_AC_CLIMATE: ["climate", "number", "sensor"],
     CAP_BATTERY: ["sensor"],
+    CAP_BUTTON: ["event"],
 }
 
 COAP_PORT = 5683
