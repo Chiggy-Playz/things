@@ -10,7 +10,11 @@ from __future__ import annotations
 
 import logging
 
-from homeassistant.components.event import EventDeviceClass, EventEntity
+from homeassistant.components.event import (
+    ButtonEventType,
+    EventDeviceClass,
+    EventEntity,
+)
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
@@ -22,7 +26,9 @@ from .event_listener import get_listener
 
 _LOGGER = logging.getLogger(__name__)
 
-EVENT_PRESSED = "pressed"
+# What the node sends on the wire (node/lib/button/button.c) - fired on the
+# press-down edge, never on release. Mapped to HA's standard PRESS_START below.
+NODE_EVENT_PRESSED = "pressed"
 
 
 async def async_setup_entry(
@@ -33,12 +39,12 @@ async def async_setup_entry(
 
 
 class ThingsButtonEvent(EventEntity):
-    """Fires "pressed" whenever the node's button push arrives."""
+    """Fires PRESS_START whenever the node's button push arrives."""
 
     _attr_has_entity_name = True
     _attr_name = None
     _attr_device_class = EventDeviceClass.BUTTON
-    _attr_event_types = [EVENT_PRESSED]
+    _attr_event_types = [ButtonEventType.PRESS_START]
 
     def __init__(self, entry: ConfigEntry) -> None:
         self._entry = entry
@@ -55,7 +61,7 @@ class ThingsButtonEvent(EventEntity):
         await get_listener(self.hass).async_remove(self._entry.data[CONF_HOST])
 
     def _on_node_event(self, cap: str, event: str) -> None:
-        if cap != CAP_BUTTON or event != EVENT_PRESSED:
+        if cap != CAP_BUTTON or event != NODE_EVENT_PRESSED:
             return
-        self._trigger_event(EVENT_PRESSED)
+        self._trigger_event(ButtonEventType.PRESS_START)
         self.async_write_ha_state()
