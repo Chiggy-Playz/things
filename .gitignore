@@ -3,3 +3,4 @@
 **/build*/*/*
 !**/build*/*/.vscode-nrf-connect.json
 _archive*/
+__pycache__/
