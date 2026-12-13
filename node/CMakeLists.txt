@@ -14,6 +14,7 @@ target_sources_ifdef(CONFIG_BLINKY app PRIVATE lib/blinky/blinky.c)
 target_sources_ifdef(CONFIG_THREAD_STATUS_LED app PRIVATE lib/thread_status_led/thread_status_led.c)
 target_sources_ifdef(CONFIG_BLINKY_THREAD app PRIVATE lib/blinky_thread/blinky_thread.c)
 target_sources_ifdef(CONFIG_THING_BUTTON app PRIVATE lib/button/button.c)
+target_sources_ifdef(CONFIG_PIR app PRIVATE lib/pir/pir.c)
 
 if(CONFIG_IR_VOLTAS OR CONFIG_IR_TECO)
     target_sources(app PRIVATE lib/ir/ir.c)

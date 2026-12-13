@@ -5,6 +5,7 @@
 #include "blinky_thread/blinky_thread.h"
 #include "button/button.h"
 #include "ir/ir.h"
+#include "pir/pir.h"
 #include "thread/thread.h"
 #include "thread_status_led/thread_status_led.h"
 
@@ -31,6 +32,10 @@ int main(void)
 
 #if defined(CONFIG_IR_VOLTAS) || defined(CONFIG_IR_TECO)
 	ir_init();
+#endif
+
+#if defined(CONFIG_PIR)
+	pir_init();
 #endif
 
 	return 0;

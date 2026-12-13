@@ -1,0 +1,25 @@
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+/*
+ * AM312 PIR sensor. Output is push-pull, idles low and goes high (~3V) while
+ * it sees motion, so active-high with no pull. Wired to the XIAO's D1 pad
+ * (P0.03); D0 (P0.02) is left free since the IR blaster builds use it for
+ * PWM and this board may be moved between roles.
+ *
+ * AM312 pins: VCC -> 3V3, GND -> GND, OUT -> D1. It needs >= 2.7V, so it
+ * stops working before a CR2032 is truly flat (see node/lib/battery).
+ */
+/ {
+	pir {
+		compatible = "gpio-keys";
+
+		pir0_sensor: pir_0 {
+			gpios = <&gpio0 3 GPIO_ACTIVE_HIGH>;
+			label = "AM312 PIR";
+		};
+	};
+
+	aliases {
+		pir0 = &pir0_sensor;
+	};
+};

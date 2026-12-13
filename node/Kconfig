@@ -99,6 +99,23 @@ config BLINKY_THREAD
 	  color. Unlike CONFIG_BLINKY, this runs alongside Thread rather
 	  than blocking forever.
 
+config PIR
+	bool "AM312 PIR motion sensor"
+	default n
+	help
+	  GPIO-interrupt-driven motion sensor (node/lib/pir/pir.c). Calls
+	  thread_send_event("pir", "motion") on each rising edge - see
+	  CONFIG_THING_EVENT_ADDR. Needs a "pir0" GPIO alias in the board
+	  overlay (boards/pir.overlay) for whichever pin it's wired to.
+
+config PIR_WARMUP_SECONDS
+	int "Seconds after boot to ignore the PIR output"
+	default 30
+	depends on PIR
+	help
+	  The AM312 needs about 30 s after power-up to settle and gives false
+	  triggers until then.
+
 menu "IR Dialect"
 
 config IR_VOLTAS
