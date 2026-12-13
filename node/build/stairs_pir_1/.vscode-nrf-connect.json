@@ -1,0 +1,26 @@
+{
+  "toolchainPath": "/home/chiggy/ncs/toolchains/197d1ad490",
+  "sdkPath": "/home/chiggy/ncs/v3.4.3",
+  "board": "xiao_ble/nrf52840",
+  "boardDir": "/home/chiggy/ncs/v3.4.3/zephyr/boards/seeed/xiao_ble",
+  "boardDirs": [
+    "/home/chiggy/ncs/v3.4.3/zephyr/boards/seeed/xiao_ble"
+  ],
+  "optimizations": "default",
+  "cmakeArgs": [],
+  "confFiles": [
+    "prj.conf"
+  ],
+  "buildDirectory": "build/stairs_pir_1",
+  "kconfigFragments": [
+    "config/stairs_pir1.conf",
+    "config/pir.conf"
+  ],
+  "snippets": [],
+  "dtcOverlays": [
+    "boards/xiao_ble_nrf52840.overlay"
+  ],
+  "extraDtcOverlays": [
+    "boards/pir.overlay"
+  ]
+}
