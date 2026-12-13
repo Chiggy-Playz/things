@@ -19,7 +19,9 @@ below accumulate *all* of them, not just the current one.
    with their own explicit reading order and a note on which setup is
    currently active vs. retired.
 3. **`node/`** — the Zephyr firmware for the battery-powered IR nodes
-   itself. No separate doc yet; the code is the source of truth (`lib/ir/`
+   itself. The IR driver's breadboard wiring is in
+   [`node/docs/ir-node-wiring.md`](node/docs/ir-node-wiring.md); otherwise no
+   separate doc yet, the code is the source of truth (`lib/ir/`
    for the Voltas/Teco protocol encoders, `lib/thread/` for Thread
    networking, `Kconfig`/`config/*.conf` for the per-build-variant options).
 4. **`_archive/`** — retired earlier version of the firmware. Historical
