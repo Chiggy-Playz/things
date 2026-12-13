@@ -38,7 +38,8 @@
       "options": {
         "ac_climate": "AC / climate control",
         "battery": "Battery level sensor",
-        "button": "Wireless button"
+        "button": "Wireless button",
+        "pir": "Motion sensor (PIR)"
       }
     },
     "swing_axis": {

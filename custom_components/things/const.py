@@ -16,8 +16,9 @@ CONF_CAPS = "caps"
 CAP_AC_CLIMATE = "ac_climate"
 CAP_BATTERY = "battery"
 CAP_BUTTON = "button"
+CAP_PIR = "pir"
 
-KNOWN_CAPS = [CAP_AC_CLIMATE, CAP_BATTERY, CAP_BUTTON]
+KNOWN_CAPS = [CAP_AC_CLIMATE, CAP_BATTERY, CAP_BUTTON, CAP_PIR]
 
 # Human-readable labels for the same tags, kept in sync with strings.json's
 # "thing_caps" selector options by hand - used anywhere caps need to be
@@ -27,6 +28,7 @@ CAP_LABELS = {
     CAP_AC_CLIMATE: "AC / climate control",
     CAP_BATTERY: "Battery level sensor",
     CAP_BUTTON: "Wireless button",
+    CAP_PIR: "Motion sensor (PIR)",
 }
 
 # Separate from CONF_CAPS on purpose - caps says which entity platforms a
@@ -65,9 +67,17 @@ PLATFORMS_BY_CAP = {
     CAP_AC_CLIMATE: ["climate", "number", "sensor"],
     CAP_BATTERY: ["sensor"],
     CAP_BUTTON: ["event"],
+    CAP_PIR: ["binary_sensor"],
 }
 
 COAP_PORT = 5683
+
+# A PIR node only ever pushes "motion" (see node/lib/pir/pir.c), never an
+# "off", so the binary sensor clears itself once this long has passed with no
+# new motion event. The AM312 re-fires every few seconds while someone keeps
+# moving, so this is "nobody moved for this long", not the sensor's own hold
+# time.
+PIR_CLEAR_DELAY_SECONDS = 30
 
 # Deliberately slow - the node is a Thread Sleepy End Device on a coin cell
 # (see PROGRESS.md); no reason to poll a battery reading more often than
