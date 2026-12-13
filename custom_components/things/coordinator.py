@@ -71,6 +71,21 @@ class ThingsCoordinator(DataUpdateCoordinator[dict]):
         except ThingsApiError as err:
             raise UpdateFailed(str(err)) from err
 
+    def mark_alive(self) -> None:
+        """Called when the node pushes an event: proof it is up right now.
+
+        Pushed entities (button, PIR) follow this coordinator's availability,
+        but it only finds out a node is back at the next slow poll. If the
+        node was marked down, clear that immediately so the push that just
+        arrived isn't dropped (HA's event triggers ignore "unavailable"),
+        then run a real poll to confirm. Does nothing - and costs no extra
+        traffic - while the node is already considered up.
+        """
+        if self.last_update_success or self.data is None:
+            return
+        self.async_set_updated_data(self.data)
+        self.hass.async_create_task(self.async_request_refresh())
+
     def set_timer_deadline(self, kind: str, deadline: datetime | None) -> None:
         """Record when (or whether) a timer is due to fire and push it to
         its sensor immediately, if that sensor's been added yet."""

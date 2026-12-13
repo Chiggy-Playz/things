@@ -21,8 +21,10 @@ from homeassistant.const import CONF_HOST
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_call_later
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import CAP_PIR, PIR_CLEAR_DELAY_SECONDS
+from .coordinator import ThingsCoordinator
 from .device import device_info_for
 from .event_listener import get_listener
 
@@ -36,11 +38,16 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
     """Set up the motion binary sensor (only called if pir is in caps)."""
-    async_add_entities([ThingsMotionSensor(entry)])
+    async_add_entities([ThingsMotionSensor(entry.runtime_data, entry)])
 
 
-class ThingsMotionSensor(BinarySensorEntity):
-    """On while motion keeps arriving, off after a quiet period."""
+class ThingsMotionSensor(CoordinatorEntity[ThingsCoordinator], BinarySensorEntity):
+    """On while motion keeps arriving, off after a quiet period.
+
+    Motion is pushed, but availability is not: the coordinator's slow
+    /battery poll is the only thing that notices a dead node, so this entity
+    follows it and shows "unavailable" when that poll fails.
+    """
 
     _attr_has_entity_name = True
     # No _attr_name on purpose: with a device class set, HA names the entity
@@ -48,14 +55,15 @@ class ThingsMotionSensor(BinarySensorEntity):
     _attr_device_class = BinarySensorDeviceClass.MOTION
     _attr_is_on = False
 
-    def __init__(self, entry: ConfigEntry) -> None:
+    def __init__(self, coordinator: ThingsCoordinator, entry: ConfigEntry) -> None:
+        super().__init__(coordinator)
         self._entry = entry
         self._attr_unique_id = f"{entry.entry_id}_pir"
         self._attr_device_info = device_info_for(entry)
         self._cancel_clear: CALLBACK_TYPE | None = None
 
     async def async_added_to_hass(self) -> None:
-        await super().async_added_to_hass()
+        await super().async_added_to_hass()  # also subscribes to the coordinator
         await get_listener(self.hass).async_add(
             self._entry.data[CONF_HOST], self._on_node_event
         )
@@ -73,6 +81,7 @@ class ThingsMotionSensor(BinarySensorEntity):
     def _on_node_event(self, cap: str, event: str) -> None:
         if cap != CAP_PIR or event != NODE_EVENT_MOTION:
             return
+        self.coordinator.mark_alive()
         self._cancel_pending_clear()
         self._cancel_clear = async_call_later(
             self.hass, timedelta(seconds=PIR_CLEAR_DELAY_SECONDS), self._clear
